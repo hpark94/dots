@@ -54,6 +54,7 @@ package can carry several commands.
 | `lxpolkit`                           | `lxpolkit`               | `lxpolkit`                 |
 | `make`                               | `make`                   | `build-essential`          |
 | `metaflac`                           | `flac`                   | `flac`                     |
+| `mimetype`                           | `perl-File-MimeInfo`     | `libfile-mimeinfo-perl`    |
 | `mpv`                                | `mpv`                    | `mpv`                      |
 | `nm-connection-editor`               | `nm-connection-editor`   | `nm-connection-editor`     |
 | `nmcli`                              | `NetworkManager`         | `network-manager`          |
