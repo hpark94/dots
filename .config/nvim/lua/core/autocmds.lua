@@ -136,6 +136,37 @@ autocmd({
     end,
 })
 
+-- Open links relative to the markdown file; the built-in gX (mini.operators
+-- moves gx there) resolves them against the cwd
+autocmd("FileType", {
+    group = augroup("markdown_open_link", { clear = true }),
+    pattern = "markdown",
+    callback = function(args)
+        vim.keymap.set("n", "gX", function()
+            local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(args.buf))
+            for _, url in ipairs(require("vim.ui")._get_urls()) do
+                local is_relative = not url:match("%w+:")
+                    and not vim.startswith(url, "~")
+                    and vim.fn.isabsolutepath(url) == 0
+                if is_relative then
+                    url = vim.fs.joinpath(dir, url)
+                end
+                local cmd, err = vim.ui.open(url)
+                local rv = cmd and cmd:wait(1000)
+                if rv and rv.code ~= 0 then
+                    err = ("vim.ui.open: %s exited %d"):format(url, rv.code)
+                end
+                if err then
+                    vim.notify(err, vim.log.levels.ERROR)
+                end
+            end
+        end, {
+            buffer = args.buf,
+            desc = "Open link relative to the file",
+        })
+    end,
+})
+
 -- Treesitter
 autocmd("FileType", {
     group = augroup("treesitter_setup", { clear = true }),
