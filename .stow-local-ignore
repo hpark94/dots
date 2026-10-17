@@ -46,3 +46,8 @@ _darcs
 # completeness-check.sh is run by path from the clone root, never symlinked
 # into $HOME: it reads packages/, which stow does not deploy.
 ^/completeness-check\.sh$
+
+# .marksman.toml is the repo's own marksman root. Stowed into $HOME it makes
+# $HOME the root of every markdown file outside a repo, and marksman indexes
+# all of it.
+^/\.marksman\.toml$
