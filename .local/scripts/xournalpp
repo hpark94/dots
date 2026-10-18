@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# A shell alias is invisible to scripts such as ffd, which look a tool up with
+# `command -v`; an executable of this name on the PATH is not.
+
+if ! command -v flatpak >/dev/null 2>&1; then
+    echo "xournalpp: flatpak not available." >&2
+    exit 1
+fi
+
+exec flatpak run com.github.xournalpp.xournalpp "$@"

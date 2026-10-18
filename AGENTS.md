@@ -25,7 +25,7 @@ it before adding a file to the repo root.
   completeness-check, theme-switch, envs, fy, fp, delta-auto, tmux-sessionizer,
   caffeine, cltex, font-install, organize_flac, battery-charge-limit,
   screenshot, sway-start-on-workspace, wait-for-clock, wait-for-vpn, ffd, frg,
-  fzf-preview, and the tmux config.
+  fzf-preview, xournalpp, and the tmux config.
 - `nvim --headless '+Lazy! sync' +qa`: Force nvim plugin sync.
 - `theme-switch dark|light|toggle`: Desktop-only; decides and applies Theme
   Mode.
@@ -41,6 +41,8 @@ it before adding a file to the repo root.
 - `fzf-preview <path> [line]`: The Previewer behind every fzf preview window
   whose candidates are paths: eza for a directory, the image Render Ladder for
   an image, bat otherwise.
+- `xournalpp [args...]`: Run the Xournal++ Flatpak with the given arguments; a
+  name on the PATH, so `ffd -b xournalpp` opens a pick in it.
 
 ### Sway session scripts
 
