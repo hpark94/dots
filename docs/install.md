@@ -6,11 +6,11 @@ distro, and you run the one that applies.
 
 ## Phase 1: the system
 
-Every command here except the clone carries its own `sudo`. Do not run this
-phase from a root shell: cloning as root leaves a root-owned working tree that
-`bootstrap.sh` then stows from.
+Every command here except the clones and the wvkbd build carries its own `sudo`.
+Do not run this phase from a root shell: cloning as root leaves a root-owned
+working tree that `bootstrap.sh` then stows from.
 
-1. Clone the repo and stay in it. The install lines and step 6 read `packages/`
+1. Clone the repo and stay in it. The install lines and step 7 read `packages/`
    relative to the working directory.
 
    ```sh
@@ -85,7 +85,31 @@ phase from a root shell: cloning as root leaves a root-owned working tree that
      | sudo tar -xz -C /usr/local/bin ./satty
    ```
 
-6. Add the flathub remote and install the Flatpaks system-wide.
+6. wvkbd, the on-screen keyboard, is in no Fedora archive, and Ubuntu's lags
+   behind; both build the pinned release from source into `/usr/local`.
+
+   Fedora:
+
+   ```sh
+   sudo dnf install libxkbcommon-devel scdoc cairo-devel pango-devel wayland-devel
+   ```
+
+   Ubuntu:
+
+   ```sh
+   sudo apt install libxkbcommon-dev scdoc libcairo2-dev libpango1.0-dev libwayland-dev libwayland-bin pkgconf
+   ```
+
+   Both:
+
+   ```sh
+   src=$(mktemp -d)
+   git clone --depth 1 --branch v0.20 https://git.sr.ht/~proycon/wvkbd "${src}"
+   make -C "${src}"
+   sudo make -C "${src}" install
+   ```
+
+7. Add the flathub remote and install the Flatpaks system-wide.
 
    ```sh
    sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

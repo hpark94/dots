@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Shows or hides the on-screen keyboard, which wvkbd does on SIGRTMIN. It runs
+# from a keystroke or a waybar click, where nobody reads stderr, so a refusal
+# also notifies.
+
+refuse() {
+    echo "wvkbd-toggle: $1" >&2
+    notify-send "On-screen keyboard failed" "$1"
+    exit 1
+}
+
+if ! command -v notify-send >/dev/null 2>&1; then
+    echo "wvkbd-toggle: command not found: notify-send" >&2
+    exit 1
+fi
+[[ $# -eq 0 ]] || refuse "usage: wvkbd-toggle"
+command -v pkill >/dev/null 2>&1 || refuse "command not found: pkill"
+
+pkill -RTMIN -x wvkbd-mobintl || refuse "wvkbd-mobintl is not running"

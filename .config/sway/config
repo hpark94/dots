@@ -32,6 +32,7 @@ exec ~/.config/sway/scripts/battery-charge-limit restore
 exec ~/.config/sway/scripts/sway-start-on-workspace 10 org.keepassxc.KeePassXC keepassxc
 exec ~/.config/sway/scripts/wait-for-vpn ~/.config/sway/scripts/sway-start-on-workspace 9 org.mozilla.thunderbird flatpak run org.mozilla.thunderbird
 exec ~/.config/sway/scripts/sway-start-on-workspace 8 "md.obsidian.Obsidian|obsidian" flatpak run md.obsidian.Obsidian
+exec wvkbd-mobintl --hidden -L 300
 
 input "type:keyboard" {
     xkb_layout de
@@ -82,6 +83,7 @@ bindsym $mainMod+h focus left
 bindsym $mainMod+j focus down
 bindsym $mainMod+k focus up
 bindsym $mainMod+l focus right
+bindsym Control+Alt+k exec ~/.local/scripts/wvkbd-toggle
 
 bindsym $mainMod+Shift+h move left
 bindsym $mainMod+Shift+j move down

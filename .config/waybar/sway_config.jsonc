@@ -17,6 +17,7 @@
     "custom/music",
     "bluetooth",
     "custom/caffeine",
+    "custom/keyboard",
     "network",
     "pulseaudio",
     "backlight",
@@ -83,6 +84,12 @@
     "return-type": "json",
     "interval": 2,
     "on-click": "~/.local/scripts/caffeine"
+  },
+
+  "custom/keyboard": {
+    "format": "󰌌",
+    "tooltip-format": "On-screen keyboard",
+    "on-click": "~/.local/scripts/wvkbd-toggle"
   },
 
   "clock": {

@@ -82,6 +82,7 @@ package can carry several commands.
 | `wl-copy`                            | `wl-clipboard`           | `wl-clipboard`             |
 | `wl-paste`                           | `wl-clipboard`           | `wl-clipboard`             |
 | `wpctl`                              | `wireplumber`            | `wireplumber`              |
+| `wvkbd-mobintl`                      | -                        | -                          |
 | `xdg-open`                           | `xdg-utils`              | `xdg-utils`                |
 | `zathura`                            | `zathura`                | `zathura`                  |
 | `zsh`                                | `zsh`                    | `zsh`                      |
