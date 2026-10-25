@@ -12,7 +12,10 @@
 # assumes this machine initiates the SSH connections: ControlMaster keeps a
 # multiplexed socket alive so `ssh -O check` and the connect-time hook are
 # cheap, and LocalCommand pushes the current Theme Mode to each host you reach
-# so a machine that missed a toggle catches up on reconnect. Never add it on an
+# so a machine that missed a toggle catches up on reconnect. ServerAlive makes a
+# master whose connection died with a network change (LAN to VPN, suspend) exit
+# within 45 seconds; without it every new client queues on the dead socket and
+# hangs. Never add it on an
 # institution-managed host whose SSH config nothing here should touch.
 #
 # No concrete hostname, username, or IP ever belongs in this file.
@@ -21,5 +24,7 @@ Host *
     ControlMaster auto
     ControlPath ~/.ssh/.cm-%C
     ControlPersist 10m
+    ServerAliveInterval 15
+    ServerAliveCountMax 3
     PermitLocalCommand yes
     LocalCommand ~/.local/scripts/theme-push-connect %n
