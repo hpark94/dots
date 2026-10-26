@@ -142,6 +142,7 @@ workspace 8 output $monitor eDP-1
 workspace 9 output $monitor eDP-1
 workspace 10 output $monitor eDP-1
 
+for_window [all] inhibit_idle fullscreen
 for_window [app_id="mpv"] floating enable, move position center
 for_window [app_id="com.gabm.satty"] floating enable, move position center
 for_window [app_id="xdg-desktop-portal-gtk"] floating enable, resize set 900 px 700 px, move position center
