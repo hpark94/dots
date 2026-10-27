@@ -7,7 +7,7 @@ set $wallpaper ~/Sync/.pictures/wallpaper/frieren.jpg
 set $screenshots ~/Sync/.pictures/screens
 set $lockcmd swaylock -f -i $wallpaper
 set $polkit lxpolkit
-set $monitor "Iiyama North America PL2530H 1154384704254"
+set $monitor "ASUSTek COMPUTER INC ASUS VG249 0x00046A7A"
 
 exec test -f /usr/libexec/sway-systemd/session.sh \
   && /usr/libexec/sway-systemd/session.sh \
