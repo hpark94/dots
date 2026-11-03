@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The same ownership test .local/scripts/caffeine applies, so the icon tracks the
+# The same ownership test .config/sway/scripts/caffeine applies, so the icon tracks the
 # toggle and not some foreign inhibitor, a package manager's among them.
 pid=""
 if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then

@@ -58,6 +58,9 @@ carry bats suites under `.config/sway/scripts/tests/`.
   through UPower, without sudo. `toggle` is the keybind and notifies; `restore`
   runs at session start and says nothing, so a forgotten full charge lasts until
   the next login at most.
+- `caffeine`: Toggle a logind idle inhibitor (`systemd-inhibit --what=idle`).
+  The keybind and the waybar button run it; only the inhibitor it started itself
+  is ever released.
 - `screenshot edit | screenshot save <dir>`: Capture the focused output, into
   satty or as a timestamped PNG in `<dir>`. A missing program is refused with a
   notification, because a keystroke is a human waiting.

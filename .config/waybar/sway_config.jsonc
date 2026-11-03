@@ -83,7 +83,7 @@
     "exec": "~/.config/waybar/scripts/caffeine-status.sh",
     "return-type": "json",
     "interval": 2,
-    "on-click": "~/.local/scripts/caffeine"
+    "on-click": "~/.config/sway/scripts/caffeine"
   },
 
   "custom/keyboard": {

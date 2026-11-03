@@ -66,7 +66,7 @@ bindsym Control+Alt+e exec $fileManager
 bindsym Control+Alt+r exec $menu
 bindsym Control+Alt+b exec $browser
 bindsym Control+Alt+q kill
-bindsym Control+Alt+c exec ~/.local/scripts/caffeine
+bindsym Control+Alt+c exec ~/.config/sway/scripts/caffeine
 bindsym Control+Alt+d exec ~/.local/scripts/theme-switch toggle
 bindsym Control+Alt+l exec $lockcmd
 bindsym Control+Alt+o output eDP-1 power off
