@@ -30,9 +30,15 @@ return {
                 },
             },
         },
-        format_on_save = {
-            lsp_fallback = true,
-            async = false,
-        },
+        format_on_save = function(bufnr)
+            if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+                return
+            end
+            local name = vim.api.nvim_buf_get_name(bufnr)
+            if name:find("/repos/rpki%-environment%-dashboard/") then
+                return
+            end
+            return { lsp_format = "fallback" }
+        end,
     },
 }

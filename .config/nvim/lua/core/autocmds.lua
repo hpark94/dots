@@ -80,7 +80,7 @@ autocmd("LspAttach", {
         map("<leader>la", vim.lsp.buf.code_action, "Code Action")
         map("<leader>lr", vim.lsp.buf.rename, "Rename all references")
         map("<leader>lf", function()
-            vim.lsp.buf.format({ async = true })
+            require("conform").format({ async = true, lsp_format = "fallback" })
         end, "Format")
 
         local client = vim.lsp.get_client_by_id(event.data.client_id)
