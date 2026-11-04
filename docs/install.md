@@ -149,7 +149,12 @@ In any order, after phase 3.
   syncs with `mkdir ~/Sync ~/projects`, and pair. Sway's wallpaper appears only
   after the pairing has run.
 - Put the KeePassXC database in its place.
-- fcitx5: its own per-language configuration.
+- fcitx5, in `fcitx5-configtool`: add Hangul after the German keyboard, select
+  it and give it the layout English (US) with the keyboard button below the
+  list, then set the trigger key to Super+Space under Global Options. Without
+  its own layout Hangul reads the German one, whose swapped Y and Z keys swap ㅛ
+  and ㅋ. The Keyboard Layout in Hangul's own settings is the Korean one and
+  stays Dubeolsik.
 - Create `~/.ssh/config` with the line `Include ~/.config/ssh/config.shared`.
 - The charge limit, on a machine whose UPower reports
   `ChargeThresholdSupported`: create `/etc/udev/hwdb.d/61-battery-local.hwdb`
