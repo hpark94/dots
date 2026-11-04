@@ -1,7 +1,7 @@
 export NOTIZEN_CONFIG_PATH="${HOME}/.config/notes"
 export NOTIZEN_TEMPL_PATH="${NOTIZEN_CONFIG_PATH}/templates"
 export SYNC_FOLDER_PATH="${HOME}/Sync"
-export VAULT_BASE_PATH="${SYNC_FOLDER_PATH}/vault"
+export VAULT_BASE_PATH="${SYNC_FOLDER_PATH}/notes"
 
 export VAULT_ASSETS_PATH="${VAULT_BASE_PATH}/assets"
 export VAULT_DAILY_PATH="${VAULT_BASE_PATH}/daily"
