@@ -51,8 +51,10 @@ it before adding a file to the repo root.
 
 `.config/sway/scripts/` holds what only the sway config starts, by path and
 never by name. It is deliberately off the PATH: none of it is meant to be typed.
-`autotiling` is vendored third-party code; the others are this repo's own and
-carry bats suites under `.config/sway/scripts/tests/`.
+The one exception is `wait-for-clock`, which the GNOME autostart entry
+`.config/autostart/protonvpn.desktop` calls by path as well. `autotiling` is
+vendored third-party code; the others are this repo's own and carry bats suites
+under `.config/sway/scripts/tests/`.
 
 - `battery-charge-limit toggle|restore`: Turn the battery charge limit on or off
   through UPower, without sudo. `toggle` is the keybind and notifies; `restore`
