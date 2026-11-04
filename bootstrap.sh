@@ -55,10 +55,11 @@ mise_bin() {
 }
 
 # 1. The shared XDG namespaces must be real dirs before stow, or stow folds each
-#    whole namespace into one symlink into the repo and mise/zinit/nvim plugins
-#    and the Role Marker all drift into the working tree.
+#    whole namespace into one symlink into the repo and mise/zinit/nvim plugins,
+#    the Role Marker and the autostart entries GNOME and Flatpak write all
+#    drift into the working tree.
 precreate_dirs() {
-    mkdir -p "${HOME}/.config" "${HOME}/.local" "${HOME}/.local/bin"
+    mkdir -p "${HOME}/.config" "${HOME}/.config/autostart" "${HOME}/.local" "${HOME}/.local/bin"
 }
 
 # 2. Back up any real skel file that would abort stow; leave an already-stowed

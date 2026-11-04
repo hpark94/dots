@@ -39,6 +39,7 @@ failing_stubs() {
 @test "precreate_dirs creates the shared XDG container dirs" {
     precreate_dirs
     [ -d "${HOME}/.config" ]
+    [ -d "${HOME}/.config/autostart" ]
     [ -d "${HOME}/.local" ]
     [ -d "${HOME}/.local/bin" ]
 }
