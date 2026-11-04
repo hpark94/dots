@@ -37,24 +37,9 @@ working tree that `bootstrap.sh` then stows from.
      `librewolf`.
 
    Optional, on both distros:
-   - ProtonVPN
-     ([Fedora](https://protonvpn.com/support/official-linux-vpn-fedora/),
-     [Ubuntu](https://protonvpn.com/support/official-linux-vpn-ubuntu/)):
-     supplies `protonvpn`, which `.config/sway/config` connects with. The page
-     goes on to install the GUI metapackage `proton-vpn-gnome-desktop`; the
-     `protonvpn` binary comes from `proton-vpn-cli`, in the same repository.
-     Skip the page's install step and use the optional install line instead:
-
-     ```sh
-     sudo dnf install $(awk -F'|' 'NF>4 {gsub(/[ `]/, "", $3); if ($3 !~ /^-*$/ && $3 != "fedora") print $3}' packages/optional.md | sort -u)
-     ```
-
-     ```sh
-     sudo apt install $(awk -F'|' 'NF>4 {gsub(/[ `]/, "", $4); if ($4 !~ /^-*$/ && $4 != "ubuntu") print $4}' packages/optional.md | sort -u)
-     ```
-
-     The page's Fedora command reads `/etc/fedora-release`. That is a vendor
-     command in a documented step, which ADR-0011 does not reach.
+   - [ProtonVPN](https://protonvpn.com/support/linux-vpn-setup): supplies
+     `protonvpn`, which `.config/sway/config` connects with. That binary is the
+     CLI, so follow the page's CLI guide.
 
 3. Install the native package set.
 
@@ -145,6 +130,20 @@ through `.zshrc`.
 In any order, after phase 3.
 
 - protonvpn, optional: log in and configure the network.
+- TeX Live, optional: the full distribution, which takes long to install.
+
+  Fedora:
+
+  ```sh
+  sudo dnf install texlive-scheme-full
+  ```
+
+  Ubuntu:
+
+  ```sh
+  sudo apt install texlive-full
+  ```
+
 - Syncthing: install it, enable its user unit
   (`systemctl --user enable --now syncthing.service`), create the two folders it
   syncs with `mkdir ~/Sync ~/projects`, and pair. Sway's wallpaper appears only
