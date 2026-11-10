@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    echo "usage: auto-rotate start|toggle" >&2
+    exit 1
+}
+
+[[ $# -eq 1 ]] || usage
+
+for cmd in monitor-sensor swaymsg setsid; do
+    if ! command -v "${cmd}" >/dev/null 2>&1; then
+        echo "auto-rotate: ${cmd} not available." >&2
+        exit 1
+    fi
+done
+
+if [[ -z "${XDG_RUNTIME_DIR:-}" ]]; then
+    echo "auto-rotate: XDG_RUNTIME_DIR is not set." >&2
+    exit 1
+fi
+
+pid_file="${XDG_RUNTIME_DIR}/auto-rotate.pid"
+
+# monitor-sensor states an orientation it already knows in its opening line and
+# only later changes as such, so both forms count. Leaving the loop for any
+# reason, a failed swaymsg among them, takes the sensor down with the watcher:
+# a watcher left waiting on a silent sensor would block every later start.
+watch() {
+    trap 'kill 0' EXIT
+    while read -r line; do
+        case "${line}" in
+            *"orientation: normal,"* | *"orientation changed: normal") transform=normal ;;
+            *"orientation: right-up,"* | *"orientation changed: right-up") transform=90 ;;
+            *"orientation: bottom-up,"* | *"orientation changed: bottom-up") transform=180 ;;
+            *"orientation: left-up,"* | *"orientation changed: left-up") transform=270 ;;
+            *) continue ;;
+        esac
+        swaymsg output eDP-1 transform "${transform}" >/dev/null
+    done < <(monitor-sensor --accel)
+}
+
+# The watcher runs as bash, so its command line and not its comm tells it apart
+# from whatever process later recycles the PID.
+watcher_pid() {
+    local pid
+    pid=$(cat "${pid_file}" 2>/dev/null || true)
+    [[ -n "${pid}" && -r "/proc/${pid}/cmdline" ]] || return 1
+    [[ "$(tr '\0' ' ' <"/proc/${pid}/cmdline")" == *"auto-rotate watch " ]] || return 1
+    printf '%s\n' "${pid}"
+}
+
+# setsid makes the watcher lead its own process group, so stopping it takes
+# monitor-sensor and the read loop down with it.
+start() {
+    setsid "$0" watch </dev/null >/dev/null 2>&1 &
+    printf '%s\n' "$!" >"${pid_file}"
+
+    # A sensor that fails at once ends the watcher with it, and the PID file alone
+    # would then claim a rotation nobody performs. The wait also lets setsid exec
+    # the watcher, so an immediate second start recognises it.
+    sleep 0.2
+    if ! watcher_pid >/dev/null; then
+        rm -f "${pid_file}"
+        echo "auto-rotate: the watcher exited immediately, display not rotating." >&2
+        exit 1
+    fi
+}
+
+case "$1" in
+    # Internal: the watcher that start launches. Turning auto-rotate off leaves
+    # the display in whatever orientation it last had.
+    watch) watch ;;
+    start) watcher_pid >/dev/null || start ;;
+    toggle)
+        if pid=$(watcher_pid); then
+            kill -- "-${pid}"
+            rm -f "${pid_file}"
+        else
+            start
+        fi
+        ;;
+    *) usage ;;
+esac

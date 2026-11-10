@@ -23,9 +23,10 @@ it before adding a file to the repo root.
 - `bats .local/scripts/tests/ .config/sway/scripts/tests/` or
   `bats <tests-dir>/<test-file>.bats`: Run tests for bootstrap.sh,
   completeness-check, theme-switch, envs, fy, fp, delta-auto, tmux-sessionizer,
-  caffeine, cltex, font-install, organize_flac, battery-charge-limit,
-  screenshot, sway-start-on-workspace, wait-for-clock, wait-for-vpn, ffd, frg,
-  fzf-preview, xournalpp, wvkbd-toggle, and the tmux config.
+  auto-rotate, caffeine, cltex, font-install, organize_flac,
+  battery-charge-limit, screenshot, sway-start-on-workspace, wait-for-clock,
+  wait-for-vpn, ffd, frg, fzf-preview, xournalpp, wvkbd-toggle, and the tmux
+  config.
 - `nvim --headless '+Lazy! sync' +qa`: Force nvim plugin sync.
 - `theme-switch dark|light|toggle`: Desktop-only; decides and applies Theme
   Mode.
@@ -56,6 +57,9 @@ The one exception is `wait-for-clock`, which the GNOME autostart entry
 vendored third-party code; the others are this repo's own and carry bats suites
 under `.config/sway/scripts/tests/`.
 
+- `auto-rotate start|toggle`: Turn eDP-1 to follow the accelerometer, as
+  `monitor-sensor` reports it. `start` runs at session start; `toggle` is the
+  keybind, and off leaves the display in the orientation it last had.
 - `battery-charge-limit toggle|restore`: Turn the battery charge limit on or off
   through UPower, without sudo. `toggle` is the keybind and notifies; `restore`
   runs at session start and says nothing, so a forgotten full charge lasts until

@@ -29,6 +29,7 @@ exec swaync
 exec_always ~/.config/sway/scripts/autotiling
 exec sh -c "pkill -x -f 'wl-paste --watch cliphist store'; wl-paste --watch cliphist store"
 exec ~/.config/sway/scripts/battery-charge-limit restore
+exec ~/.config/sway/scripts/auto-rotate start
 exec ~/.config/sway/scripts/sway-start-on-workspace 10 org.keepassxc.KeePassXC keepassxc
 exec ~/.config/sway/scripts/wait-for-vpn ~/.config/sway/scripts/sway-start-on-workspace 9 org.mozilla.thunderbird flatpak run org.mozilla.thunderbird
 exec ~/.config/sway/scripts/sway-start-on-workspace 8 "md.obsidian.Obsidian|obsidian" flatpak run md.obsidian.Obsidian
@@ -50,6 +51,10 @@ input "type:touchpad" {
 }
 
 input "elan9008:00-04f3:2d4b-stylus" {
+    map_to_output eDP-1
+}
+
+input "1267:11595:ELAN9008:00_04F3:2D4B" {
     map_to_output eDP-1
 }
 
@@ -75,6 +80,7 @@ bindsym Control+Alt+f floating toggle
 bindsym Control+Alt+m fullscreen toggle
 bindsym Control+Alt+p exec ~/.config/sway/scripts/battery-charge-limit toggle
 bindsym Control+Alt+w exec pkill -USR1 waybar
+bindsym Control+Alt+a exec ~/.config/sway/scripts/auto-rotate toggle
 
 bindsym Control+Alt+h splith
 bindsym Control+Alt+v splith
