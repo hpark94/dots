@@ -127,6 +127,8 @@ bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
 bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
 bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
 
+bindsym XF86TouchpadToggle input type:touchpad events toggle enabled disabled
+
 bindgesture swipe:right exec ~/.config/sway/scripts/swipe-workspace-dec.sh
 bindgesture swipe:left exec ~/.config/sway/scripts/swipe-workspace-inc.sh
 
