@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Runs a command only when the user's graphical session sits at a seat, then
+# replaces itself with it. A remote login through gnome-remote-desktop gets a
+# session without one, and the GNOME autostart entries run there as well: a
+# Proton VPN connected in that session brings up its kill switch, which drops
+# tailscaled's traffic and with it the RDP connection the session runs over.
+#
+# An autostarted process carries no XDG_SESSION_ID, so the session asked about
+# is the user's display session as logind reports it.
+
+if [[ $# -lt 1 ]]; then
+    echo "local-session-only: usage: local-session-only <command> [args...]" >&2
+    exit 1
+fi
+
+if ! command -v "$1" >/dev/null 2>&1; then
+    echo "local-session-only: command not found: $1" >&2
+    exit 1
+fi
+
+if ! command -v loginctl >/dev/null 2>&1; then
+    echo "local-session-only: loginctl not available, not starting $1." >&2
+    exit 1
+fi
+
+session=$(loginctl show-user "${USER}" -p Display --value)
+if [[ -z "${session}" ]]; then
+    echo "local-session-only: ${USER} has no display session, not starting $1." >&2
+    exit 1
+fi
+
+seat=$(loginctl show-session "${session}" -p Seat --value)
+if [[ -z "${seat}" ]]; then
+    echo "local-session-only: session ${session} has no seat, a remote session; not starting $1." >&2
+    exit 0
+fi
+
+exec "$@"
