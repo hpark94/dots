@@ -8,8 +8,8 @@ set -euo pipefail
 # Anything checking a validity window in between reads it against the wrong
 # clock: protonvpn fetches a fresh WireGuard certificate on every connect, and a
 # clock running behind rejects it as NotYetValidCertificate, which ends the
-# attempt and leaves the session without a VPN, because protonvpn connect does
-# not try a second time.
+# attempt. protonvpn connect does not try a second time on its own; retry, which
+# this gate starts it through, does, but only after the gate has let go.
 #
 # Unlike wait-for-vpn, a missed gate does not refuse the launch. An attempt made
 # under a wrong clock may fail, while one never made fails for certain, and the

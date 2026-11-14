@@ -24,9 +24,9 @@ it before adding a file to the repo root.
   `bats <tests-dir>/<test-file>.bats`: Run tests for bootstrap.sh,
   completeness-check, theme-switch, envs, fy, fp, delta-auto, tmux-sessionizer,
   auto-rotate, caffeine, cltex, font-install, organize_flac,
-  battery-charge-limit, screenshot, sway-start-on-workspace, wait-for-clock,
-  wait-for-vpn, ffd, frg, fzf-preview, xournalpp, wvkbd-toggle, and the tmux
-  config.
+  battery-charge-limit, screenshot, retry, sway-start-on-workspace,
+  wait-for-clock, wait-for-vpn, ffd, frg, fzf-preview, xournalpp, wvkbd-toggle,
+  and the tmux config.
 - `nvim --headless '+Lazy! sync' +qa`: Force nvim plugin sync.
 - `theme-switch dark|light|toggle`: Desktop-only; decides and applies Theme
   Mode.
@@ -52,7 +52,7 @@ it before adding a file to the repo root.
 
 `.config/sway/scripts/` holds what only the sway config starts, by path and
 never by name. It is deliberately off the PATH: none of it is meant to be typed.
-The one exception is `wait-for-clock`, which the GNOME autostart entry
+The exceptions are `wait-for-clock` and `retry`, which the GNOME autostart entry
 `.config/autostart/protonvpn.desktop` calls by path as well. `autotiling` is
 vendored third-party code; the others are this repo's own and carry bats suites
 under `.config/sway/scripts/tests/`.
@@ -70,6 +70,9 @@ under `.config/sway/scripts/tests/`.
 - `screenshot edit | screenshot save <dir>`: Capture the focused output, into
   satty or as a timestamped PNG in `<dir>`. A missing program is refused with a
   notification, because a keystroke is a human waiting.
+- `retry <command> [args...]`: Run a command up to three times, 20 s apart,
+  until it exits 0. Gives `protonvpn connect` the second and third attempt it
+  does not make itself; the last failure is also sent as a notification.
 - `sway-start-on-workspace <workspace> <app_id> <command> [args...]`: Launch a
   command and move the first window it maps to that workspace, once.
 - `wait-for-clock <command> [args...]`: Run a command once the system clock is

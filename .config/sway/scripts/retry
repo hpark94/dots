@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Runs a command until it succeeds, three attempts at most with a pause between
+# them. protonvpn connect gives up after a single failed attempt, and one made
+# right after login can fail for reasons a later one does not meet, such as a
+# server list still being refreshed. The last failure goes out as a
+# notification as well, because a session that quietly lacks its VPN is only
+# noticed by chance.
+
+attempts=3
+pause=20
+
+if [[ $# -lt 1 ]]; then
+    echo "retry: usage: retry <command> [args...]" >&2
+    exit 1
+fi
+
+if ! command -v "$1" >/dev/null 2>&1; then
+    echo "retry: command not found: $1" >&2
+    exit 1
+fi
+
+for ((i = 1; i <= attempts; i++)); do
+    status=0
+    "$@" || status=$?
+    if ((status == 0)); then
+        exit 0
+    fi
+    if ((i < attempts)); then
+        echo "retry: $1 failed with exit ${status}, attempt ${i} of ${attempts}; trying again in ${pause}s." >&2
+        sleep "${pause}"
+    fi
+done
+
+echo "retry: $1 failed ${attempts} times, giving up." >&2
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send "$1 failed" "Gave up after ${attempts} attempts." || true
+fi
+exit "${status}"

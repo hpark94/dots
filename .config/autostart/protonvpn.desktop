@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Proton VPN
-Exec=sh -c "exec ~/.config/sway/scripts/wait-for-clock protonvpn connect --p2p"
+Exec=sh -c "exec ~/.config/sway/scripts/wait-for-clock ~/.config/sway/scripts/retry protonvpn connect --p2p"
 OnlyShowIn=GNOME;
 NoDisplay=true
