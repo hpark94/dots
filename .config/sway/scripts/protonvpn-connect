@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Connects Proton VPN, then turns off autoconnect on the profiles it brought up.
+# Proton creates them with autoconnect on and visible to this user only, so a
+# logout deactivates them but leaves them in place, and the user's next login
+# brings them straight back. That login can be a remote one through
+# gnome-remote-desktop, where the kill switch drops the Tailscale connection
+# the session runs over, and NetworkManager starts them before any autostart
+# gate can step in.
+#
+# proton0 is the tunnel; pvpnksintrf0 is the kill switch and exists only while
+# the kill switch is on.
+
+if ! command -v protonvpn >/dev/null 2>&1; then
+    echo "protonvpn-connect: command not found: protonvpn" >&2
+    exit 1
+fi
+
+if ! command -v nmcli >/dev/null 2>&1; then
+    echo "protonvpn-connect: command not found: nmcli" >&2
+    exit 1
+fi
+
+protonvpn connect "$@"
+
+devices=(proton0)
+if nmcli -g DEVICE device status | grep -qx pvpnksintrf0; then
+    devices+=(pvpnksintrf0)
+fi
+
+for device in "${devices[@]}"; do
+    uuid=$(nmcli -g GENERAL.CON-UUID device show "${device}")
+    if [[ -z "${uuid}" ]]; then
+        echo "protonvpn-connect: no connection on ${device}." >&2
+        exit 1
+    fi
+    nmcli connection modify --temporary "${uuid}" connection.autoconnect no
+done

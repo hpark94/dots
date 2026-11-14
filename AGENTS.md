@@ -24,9 +24,9 @@ it before adding a file to the repo root.
   `bats <tests-dir>/<test-file>.bats`: Run tests for bootstrap.sh,
   completeness-check, theme-switch, envs, fy, fp, delta-auto, tmux-sessionizer,
   auto-rotate, caffeine, cltex, font-install, organize_flac,
-  battery-charge-limit, local-session-only, screenshot, retry,
-  sway-start-on-workspace, wait-for-clock, wait-for-vpn, ffd, frg, fzf-preview,
-  xournalpp, wvkbd-toggle, and the tmux config.
+  battery-charge-limit, local-session-only, protonvpn-connect, screenshot,
+  retry, sway-start-on-workspace, wait-for-clock, wait-for-vpn, ffd, frg,
+  fzf-preview, xournalpp, wvkbd-toggle, and the tmux config.
 - `nvim --headless '+Lazy! sync' +qa`: Force nvim plugin sync.
 - `theme-switch dark|light|toggle`: Desktop-only; decides and applies Theme
   Mode.
@@ -52,10 +52,11 @@ it before adding a file to the repo root.
 
 `.config/sway/scripts/` holds what only the sway config starts, by path and
 never by name. It is deliberately off the PATH: none of it is meant to be typed.
-The exceptions are `local-session-only`, `wait-for-clock` and `retry`, which the
-GNOME autostart entry `.config/autostart/protonvpn.desktop` calls by path as
-well. `autotiling` is vendored third-party code; the others are this repo's own
-and carry bats suites under `.config/sway/scripts/tests/`.
+The exceptions are `local-session-only`, `wait-for-clock`, `retry` and
+`protonvpn-connect`, which the GNOME autostart entry
+`.config/autostart/protonvpn.desktop` calls by path as well. `autotiling` is
+vendored third-party code; the others are this repo's own and carry bats suites
+under `.config/sway/scripts/tests/`.
 
 - `auto-rotate start|toggle`: Turn eDP-1 to follow the accelerometer, as
   `monitor-sensor` reports it. `start` runs at session start; `toggle` is the
@@ -71,6 +72,10 @@ and carry bats suites under `.config/sway/scripts/tests/`.
   display session sits at a seat. Keeps `protonvpn connect` out of a remote
   login through gnome-remote-desktop, whose session has none, because the kill
   switch would drop the Tailscale connection the session runs over.
+- `protonvpn-connect [args...]`: Run `protonvpn connect` with the given
+  arguments, then turn off autoconnect on the tunnel and kill switch profiles it
+  brought up. Proton leaves them in place across a logout, and NetworkManager
+  would bring them back at the next login, a remote one included.
 - `screenshot edit | screenshot save <dir>`: Capture the focused output, into
   satty or as a timestamped PNG in `<dir>`. A missing program is refused with a
   notification, because a keystroke is a human waiting.
