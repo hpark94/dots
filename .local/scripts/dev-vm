@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VCPUS=4
+RAM_MIB=8192
+DISK_GIB=60
+# Overridable only so the bats suite never writes to the real image directory.
+IMAGE_DIR="${DEV_VM_IMAGE_DIR:-/var/lib/libvirt/images/dev}"
+RELEASE_URL="https://cloud-images.ubuntu.com/releases/26.04/release"
+BASE_IMAGE="ubuntu-26.04-server-cloudimg-amd64.img"
+SSH_KEY="${HOME}/.ssh/id_ed25519.pub"
+VM_USER="hpark"
+CONNECT="qemu:///system"
+WAIT_SECONDS=600
+
+die() {
+    printf 'dev-vm: %s\n' "$*" >&2
+    exit 1
+}
+
+[[ $# -le 1 ]] || die "usage: dev-vm [name]"
+name="${1:-dev}"
+[[ "${name}" =~ ^[a-z][a-z0-9-]*$ ]] || die "invalid name '${name}': lowercase letters, digits and hyphens, starting with a letter"
+
+for cmd in virt-install virsh qemu-img genisoimage curl sha256sum ssh timeout; do
+    command -v "${cmd}" >/dev/null 2>&1 || die "${cmd} not found on PATH"
+done
+
+virsh --connect "${CONNECT}" uri >/dev/null 2>&1 \
+    || die "cannot reach ${CONNECT} without sudo; is ${USER} in the libvirt group?"
+[[ -d "${IMAGE_DIR}" && -w "${IMAGE_DIR}" ]] \
+    || die "${IMAGE_DIR} missing or not writable; create it with: sudo install -d -o ${USER} -g ${USER} ${IMAGE_DIR}"
+[[ -r "${SSH_KEY}" ]] || die "${SSH_KEY} not found"
+if virsh --connect "${CONNECT}" dominfo "${name}" >/dev/null 2>&1; then
+    die "domain ${name} already exists"
+fi
+
+disk="${IMAGE_DIR}/${name}.qcow2"
+seed="${IMAGE_DIR}/${name}-seed.iso"
+for file in "${disk}" "${seed}"; do
+    [[ ! -e "${file}" ]] || die "${file} already exists"
+done
+
+# Docker sets the FORWARD policy to drop, which cuts the VM off the internet
+# unless the daemon is told not to. The policy itself needs root to read.
+if systemctl is-active --quiet docker 2>/dev/null \
+    && ! grep -qs '"ip-forward-no-drop": *true' /etc/docker/daemon.json; then
+    printf 'dev-vm: warning: docker runs here without "ip-forward-no-drop"; the VM may have no internet\n' >&2
+fi
+
+base="${IMAGE_DIR}/${BASE_IMAGE}"
+if [[ ! -e "${base}" ]]; then
+    printf 'Downloading %s\n' "${BASE_IMAGE}"
+    expected=$(curl -fsSL "${RELEASE_URL}/SHA256SUMS" | awk -v f="*${BASE_IMAGE}" '$2 == f { print $1 }')
+    [[ -n "${expected}" ]] || die "no checksum for ${BASE_IMAGE} in ${RELEASE_URL}/SHA256SUMS"
+    curl -fL "${RELEASE_URL}/${BASE_IMAGE}" -o "${base}.part"
+    actual=$(sha256sum "${base}.part" | cut -d' ' -f1)
+    if [[ "${actual}" != "${expected}" ]]; then
+        rm -f "${base}.part"
+        die "checksum mismatch for ${BASE_IMAGE}"
+    fi
+    mv "${base}.part" "${base}"
+fi
+
+seed_dir=$(mktemp -d)
+trap 'rm -rf "${seed_dir}"' EXIT
+
+# Quoted, because YAML reads a bare true, false or null as no string at all.
+printf 'instance-id: "%s"\nlocal-hostname: "%s"\n' "${name}" "${name}" >"${seed_dir}/meta-data"
+cat >"${seed_dir}/user-data" <<EOF
+#cloud-config
+hostname: "${name}"
+timezone: Europe/Berlin
+disable_root: true
+ssh_pwauth: false
+users:
+  - name: ${VM_USER}
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - $(cat "${SSH_KEY}")
+packages:
+  - git
+  - stow
+  - zsh
+# Deferred until after the packages above: apt would refuse the source while
+# its key, fetched in runcmd, is still missing.
+write_files:
+  - path: /etc/apt/sources.list.d/docker.sources
+    defer: true
+    content: |
+      Types: deb
+      URIs: https://download.docker.com/linux/ubuntu
+      Suites: resolute
+      Components: stable
+      Architectures: amd64
+      Signed-By: /etc/apt/keyrings/docker.asc
+# cloud-init runs these lines as one sh script, which would carry on past a
+# failure and let the last command's success hide it.
+runcmd:
+  - set -e
+  - install -m 0755 -d /etc/apt/keyrings
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - chmod a+r /etc/apt/keyrings/docker.asc
+  - apt-get update
+  - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  - usermod -aG docker ${VM_USER}
+EOF
+
+genisoimage -quiet -output "${seed}" -volid cidata -joliet -rock \
+    "${seed_dir}/meta-data" "${seed_dir}/user-data"
+qemu-img create -q -f qcow2 -F qcow2 -b "${base}" "${disk}" "${DISK_GIB}G"
+
+# osinfo-db here has no ubuntu26.04 entry yet; linux2024 is the
+# generic profile for a current kernel.
+virt-install --connect "${CONNECT}" \
+    --name "${name}" \
+    --memory "${RAM_MIB}" \
+    --vcpus "${VCPUS}" \
+    --cpu host-passthrough \
+    --osinfo linux2024 \
+    --disk "path=${disk},format=qcow2,bus=virtio" \
+    --disk "path=${seed},device=cdrom,readonly=on" \
+    --network network=default,model=virtio \
+    --graphics none \
+    --import \
+    --noautoconsole
+
+deadline=$((SECONDS + WAIT_SECONDS))
+ip=""
+while [[ -z "${ip}" ]]; do
+    ((SECONDS < deadline)) || die "no address for ${name} after ${WAIT_SECONDS}s"
+    sleep 5
+    ip=$(virsh --connect "${CONNECT}" domifaddr "${name}" 2>/dev/null | awk '$3 == "ipv4" { sub(/\/.*/, "", $4); print $4; exit }') || true
+done
+
+# The VM's host key is new on every build, and a recreated VM often gets the
+# same lease, so it is neither checked nor recorded for this wait.
+ssh_opts=(-o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
+while true; do
+    ((SECONDS < deadline)) || die "cloud-init on ${name} not finished after ${WAIT_SECONDS}s"
+    rc=0
+    timeout "$((deadline - SECONDS))" \
+        ssh "${ssh_opts[@]}" "${VM_USER}@${ip}" cloud-init status --wait >/dev/null || rc=$?
+    case "${rc}" in
+        0) break ;;
+        124) die "cloud-init on ${name} not finished after ${WAIT_SECONDS}s" ;;
+        255) sleep 5 ;;
+        *) die "cloud-init on ${name} finished with status ${rc}; see: ssh ${VM_USER}@${ip} cloud-init status --long" ;;
+    esac
+done
+
+printf '%s is ready: ssh %s@%s\n' "${name}" "${VM_USER}" "${ip}"

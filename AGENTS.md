@@ -26,7 +26,7 @@ it before adding a file to the repo root.
   auto-rotate, caffeine, cltex, font-install, organize_flac,
   battery-charge-limit, local-session-only, protonvpn-connect, screenshot,
   retry, sway-start-on-workspace, wait-for-clock, wait-for-vpn, ffd, frg,
-  fzf-preview, xournalpp, wvkbd-toggle, and the tmux config.
+  fzf-preview, xournalpp, wvkbd-toggle, dev-vm, and the tmux config.
 - `nvim --headless '+Lazy! sync' +qa`: Force nvim plugin sync.
 - `theme-switch dark|light|toggle`: Desktop-only; decides and applies Theme
   Mode.
@@ -47,6 +47,10 @@ it before adding a file to the repo root.
 - `wvkbd-toggle`: Show or hide the on-screen keyboard; the sway keybind and the
   waybar button run it, and a keyboard that is not running is refused with a
   notification.
+- `dev-vm [name]`: Create one libvirt VM under `qemu:///system` (default name
+  `dev`) from the Ubuntu 26.04 cloud image, with Docker CE and the bootstrap
+  prerequisites, and wait until cloud-init is done. Refuses an existing domain
+  and destroys nothing.
 
 ### Sway session scripts
 
