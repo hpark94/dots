@@ -63,7 +63,17 @@ if [[ ! -e "${base}" ]]; then
 fi
 
 seed_dir=$(mktemp -d)
-trap 'rm -rf "${seed_dir}"' EXIT
+created=()
+cleanup() {
+    rm -rf "${seed_dir}"
+    # Until the domain exists nothing references the files this run created,
+    # and left behind they would make the next run refuse to start.
+    if ((${#created[@]})) && ! virsh --connect "${CONNECT}" dominfo "${name}" >/dev/null 2>&1; then
+        rm -f "${created[@]}"
+        printf 'dev-vm: removed %s\n' "${created[@]}" >&2
+    fi
+}
+trap cleanup EXIT
 
 # Quoted, because YAML reads a bare true, false or null as no string at all.
 printf 'instance-id: "%s"\nlocal-hostname: "%s"\n' "${name}" "${name}" >"${seed_dir}/meta-data"
@@ -108,8 +118,10 @@ runcmd:
   - usermod -aG docker ${VM_USER}
 EOF
 
+created+=("${seed}")
 genisoimage -quiet -output "${seed}" -volid cidata -joliet -rock \
     "${seed_dir}/meta-data" "${seed_dir}/user-data"
+created+=("${disk}")
 qemu-img create -q -f qcow2 -F qcow2 -b "${base}" "${disk}" "${DISK_GIB}G"
 
 # osinfo-db here has no ubuntu26.04 entry yet; linux2024 is the
@@ -126,6 +138,7 @@ virt-install --connect "${CONNECT}" \
     --graphics none \
     --import \
     --noautoconsole
+created=()
 
 deadline=$((SECONDS + WAIT_SECONDS))
 ip=""

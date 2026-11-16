@@ -27,7 +27,12 @@ setup() {
     IMAGE_SUM=$(printf '%s' "${IMAGE_BODY}" | sha256sum | cut -d' ' -f1)
     export IMAGE_SUM
 
-    stub virt-install 'printf "virt-install %s\n" "$*" >>"${STUB_LOG}"'
+    # Defines the domain only when asked to, so a failure can come before or
+    # after that point.
+    export DOMAIN_MARK="${BATS_TEST_TMPDIR}/domain-defined"
+    stub virt-install 'printf "virt-install %s\n" "$*" >>"${STUB_LOG}"
+[[ -z "${VI_DEFINES:-}" ]] || : >"${DOMAIN_MARK}"
+exit "${VI_STATUS:-0}"'
     stub qemu-img 'printf "qemu-img %s\n" "$*" >>"${STUB_LOG}"; : >"${@: -2:1}"'
     stub sleep ':'
     stub systemctl 'exit 3'
@@ -48,7 +53,7 @@ else
 fi'
     stub virsh 'case "$3" in
     uri) printf "qemu:///system\n" ;;
-    dominfo) [[ -n "${DOMAIN_EXISTS:-}" ]] ;;
+    dominfo) [[ -n "${DOMAIN_EXISTS:-}" || -e "${DOMAIN_MARK}" ]] ;;
     domifaddr) printf " Name MAC address Protocol Address\n---\n vnet0 52:54:00:aa:bb:cc ipv4 192.168.122.50/24\n" ;;
 esac'
     stub ssh 'printf "ssh %s\n" "$*" >>"${STUB_LOG}"; exit "${SSH_STATUS:-0}"'
@@ -221,4 +226,39 @@ assert m["instance-id"] == "true" and m["local-hostname"] == "true", m
     [[ "${output}" == "dev-vm: ${HOME}/.ssh/id_ed25519.pub not found" ]]
     [ ! -s "${STUB_LOG}" ]
     [ -z "$(ls -A "${DEV_VM_IMAGE_DIR}")" ]
+}
+
+@test "dev-vm removes what it created when virt-install fails before a domain exists" {
+    export VI_STATUS=1
+    run "${SCRIPT}"
+    [ "${status}" -ne 0 ]
+    [ ! -e "${DEV_VM_IMAGE_DIR}/dev.qcow2" ]
+    [ ! -e "${DEV_VM_IMAGE_DIR}/dev-seed.iso" ]
+    [[ "${output}" == *"dev-vm: removed ${DEV_VM_IMAGE_DIR}/dev.qcow2"* ]]
+    [ "$(cat "${BASE}")" == "${IMAGE_BODY}" ]
+}
+
+@test "dev-vm keeps the files of a domain virt-install defined before failing" {
+    export VI_STATUS=1 VI_DEFINES=1
+    run "${SCRIPT}"
+    [ "${status}" -ne 0 ]
+    [ -e "${DEV_VM_IMAGE_DIR}/dev.qcow2" ]
+    [ -e "${DEV_VM_IMAGE_DIR}/dev-seed.iso" ]
+    [[ "${output}" != *"removed"* ]]
+}
+
+@test "dev-vm keeps the files when the wait after virt-install fails" {
+    export SSH_STATUS=1
+    run "${SCRIPT}"
+    [ "${status}" -ne 0 ]
+    [ -e "${DEV_VM_IMAGE_DIR}/dev.qcow2" ]
+    [ -e "${DEV_VM_IMAGE_DIR}/dev-seed.iso" ]
+}
+
+@test "dev-vm leaves a leftover seed alone when it refuses to start" {
+    printf 'keep\n' >"${DEV_VM_IMAGE_DIR}/dev-seed.iso"
+    run "${SCRIPT}"
+    [ "${status}" -ne 0 ]
+    [[ "${output}" == *"dev-seed.iso already exists" ]]
+    [ "$(cat "${DEV_VM_IMAGE_DIR}/dev-seed.iso")" == "keep" ]
 }
