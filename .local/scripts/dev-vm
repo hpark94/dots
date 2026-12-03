@@ -91,6 +91,7 @@ users:
     ssh_authorized_keys:
       - $(cat "${SSH_KEY}")
 packages:
+  - build-essential
   - git
   - stow
   - zsh
