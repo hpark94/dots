@@ -1,7 +1,9 @@
 -- Tools from a project's .venv, run only once the .venv is trusted
 -- (`:help vim.secure.read()`). The linter and the language server start
 -- them as soon as a file opens, so a checkout that ships its own
--- .venv/bin/ruff must not get it run unasked.
+-- .venv/bin/ruff must not get it run unasked. A .venv put on PATH before
+-- nvim started, by activating it or through direnv, still runs after deny:
+-- that activation was already a decision to trust it.
 local M = {}
 
 -- The .venv directories already asked about in this session.
