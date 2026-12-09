@@ -1,12 +1,10 @@
--- The project's pinned pyright from the nearest .venv, so the editor reports
--- what `uv run pyright` reports; the one on PATH otherwise.
+-- The project's pinned pyright from the nearest trusted .venv, so the editor
+-- reports what `uv run pyright` reports; the one on PATH otherwise.
 return {
     cmd = function(dispatchers, config)
-        local root = config.root_dir and vim.fs.root(config.root_dir, ".venv")
-        local bin = root and root .. "/.venv/bin/pyright-langserver"
-        if not (bin and vim.fn.executable(bin) == 1) then
-            bin = "pyright-langserver"
-        end
+        local name = "pyright-langserver"
+        local venv = require("custom.venv")
+        local bin = config.root_dir and venv.bin(config.root_dir, name) or name
         return vim.lsp.rpc.start(
             { bin, "--stdio" },
             dispatchers,

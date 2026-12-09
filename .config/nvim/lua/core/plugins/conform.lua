@@ -53,15 +53,11 @@ return {
                     }) > 0
                 end,
             },
-            -- The project's pinned black from the nearest .venv, else PATH.
+            -- The project's pinned black from the nearest trusted .venv, else PATH.
             black = {
                 command = function(_, ctx)
-                    local root = vim.fs.root(ctx.dirname, ".venv")
-                    local bin = root and root .. "/.venv/bin/black"
-                    if bin and vim.fn.executable(bin) == 1 then
-                        return bin
-                    end
-                    return "black"
+                    return require("custom.venv").bin(ctx.dirname, "black")
+                        or "black"
                 end,
             },
             latexindent = {

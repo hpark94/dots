@@ -10,15 +10,10 @@ return {
             "--format=gcc",
         }
 
-        -- The project's pinned ruff from the nearest .venv, else PATH.
+        -- The project's pinned ruff from the nearest trusted .venv, else PATH.
         lint.linters.ruff.cmd = function()
             local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
-            local root = vim.fs.root(dir, ".venv")
-            local bin = root and root .. "/.venv/bin/ruff"
-            if bin and vim.fn.executable(bin) == 1 then
-                return bin
-            end
-            return "ruff"
+            return require("custom.venv").bin(dir, "ruff") or "ruff"
         end
 
         lint.linters_by_ft = {
